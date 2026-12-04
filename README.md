@@ -1,7 +1,7 @@
 
 # Where to download Vs tricky clowned out
 
-you can find VS tricky:clowned out at [Google drive](https://drive.google.com/drive/folders/1HBD2wQMkeTf52qFep38rjUJuqwacNZWA)
+You can find VS tricky:clowned out at [Google drive](https://drive.google.com/drive/folders/1HBD2wQMkeTf52qFep38rjUJuqwacNZWA)
 Or at [Gamebanana](https://gamebanana.com/mods/714051)
 Hope you enjoy this mod you can fork it
 # Creators
