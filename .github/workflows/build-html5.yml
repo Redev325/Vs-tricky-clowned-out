@@ -886,6 +886,13 @@ jobs:
             exit 1
           fi
 
+      - name: Set GitHub Pages custom domain
+        run: |
+          set -euo pipefail
+          printf '%s\\n' 'clownedoutproject.devs.surf' > site/CNAME
+          test -s site/index.html
+          echo 'Publishing HTML5 game with CNAME: clownedoutproject.devs.surf'
+
       - name: Upload Pages artifact
         if: success()
         uses: actions/upload-pages-artifact@v4
