@@ -471,10 +471,10 @@ jobs:
           import re
           for script in Path("../extracted").glob("**/scripts/states/TrickyBootScreen.hxc"):
               script_text = script.read_text(encoding="utf-8")
-              pattern = r'\\t{4}FunkinSound\\.playOnce\\(Paths\\.sound\\("tricky/menu/loadComplete"\\), 1, \\(\\) -> \\{\\n(.*?)\\n\\t{4}\\}\\);'
+              pattern = r'\t{4}FunkinSound\.playOnce\(Paths\.sound\("tricky/menu/loadComplete"\), 1, \(\) -> \{\n(.*?)\n\t{4}\}\);
               match = re.search(pattern, script_text, re.S)
               if match:
-                  transition = re.sub(r'^\\t', '', match.group(1), flags=re.M)
+                  transition = re.sub(r'^\t', '', match.group(1), flags=re.M)
                   script_text = script_text[:match.start()] + transition + script_text[match.end():]
                   script.write_text(script_text, encoding="utf-8")
                   print(f"Removed browser-audio dependency from boot-screen transition in {script}")
