@@ -468,18 +468,21 @@ jobs:
           # Browser autoplay policies can prevent the boot-screen sound from starting.
           # The old callback waited for that sound to finish before opening the title screen,
           # leaving HTML5 players on a black screen with the small loading logo.
-          import re
           for script in Path("../extracted").glob("**/scripts/states/TrickyBootScreen.hxc"):
               script_text = script.read_text(encoding="utf-8")
-              pattern = r'\t{4}FunkinSound\.playOnce\(Paths\.sound\("tricky/menu/loadComplete"\), 1, \(\) -> \{\n(.*?)\n\t{4}\}\);'
-              match = re.search(pattern, script_text, re.S)
-              if match:
-                  transition = re.sub(r'^\t', '', match.group(1), flags=re.M)
-                  script_text = script_text[:match.start()] + transition + script_text[match.end():]
+              lines = script_text.splitlines(keepends=True)
+              start_index = next((i for i, line in enumerate(lines)
+                                  if 'FunkinSound.playOnce(Paths.sound("tricky/menu/loadComplete")' in line), None)
+              if start_index is not None:
+                  end_index = next((i for i in range(start_index + 1, len(lines))
+                                    if lines[i].strip() == "});"), None)
+                  if end_index is None:
+                      raise SystemExit(f"Could not find end of boot-screen audio callback in {script}")
+                  # Keep the tween/fade/state-switch body, but remove the audio callback wrapper.
+                  body = lines[start_index + 1:end_index]
+                  script_text = "".join(lines[:start_index] + body + lines[end_index + 1:])
                   script.write_text(script_text, encoding="utf-8")
                   print(f"Removed browser-audio dependency from boot-screen transition in {script}")
-              elif 'FunkinSound.playOnce(Paths.sound("tricky/menu/loadComplete")' in script_text:
-                  raise SystemExit(f"Could not safely patch boot-screen audio callback in {script}")
               else:
                   print(f"Boot-screen audio dependency already removed in {script}")
 
