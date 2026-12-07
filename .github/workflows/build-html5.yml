@@ -465,6 +465,24 @@ jobs:
                   script.write_text(script_text.replace(old_center, new_center, 1), encoding="utf-8")
                   print(f"Patched boot-screen centering in {script}")
 
+          # Browser autoplay policies can prevent the boot-screen sound from starting.
+          # The old callback waited for that sound to finish before opening the title screen,
+          # leaving HTML5 players on a black screen with the small loading logo.
+          import re
+          for script in Path("../extracted").glob("**/scripts/states/TrickyBootScreen.hxc"):
+              script_text = script.read_text(encoding="utf-8")
+              pattern = r'\\t{4}FunkinSound\\.playOnce\\(Paths\\.sound\\("tricky/menu/loadComplete"\\), 1, \\(\\) -> \\{\\n(.*?)\\n\\t{4}\\}\\);'
+              match = re.search(pattern, script_text, re.S)
+              if match:
+                  transition = re.sub(r'^\\t', '', match.group(1), flags=re.M)
+                  script_text = script_text[:match.start()] + transition + script_text[match.end():]
+                  script.write_text(script_text, encoding="utf-8")
+                  print(f"Removed browser-audio dependency from boot-screen transition in {script}")
+              elif 'FunkinSound.playOnce(Paths.sound("tricky/menu/loadComplete")' in script_text:
+                  raise SystemExit(f"Could not safely patch boot-screen audio callback in {script}")
+              else:
+                  print(f"Boot-screen audio dependency already removed in {script}")
+
           # FlxColor is an abstract, not a runtime class that can be passed to
           # Polymod.addDefaultImport(). Replace the two constants used by the
           # legacy scripts with their equivalent ARGB integer literals.
