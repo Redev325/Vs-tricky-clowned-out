@@ -903,7 +903,8 @@ jobs:
   website-scan:
     needs: deploy
     if: ${{ needs.deploy.result == 'success' }}
-    runs-on: ubuntu-latest
+    # Playwright 1.55 does not support ubuntu-latest's ubuntu-26.04 image yet.
+    runs-on: ubuntu-24.04
     continue-on-error: false
     env:
       SITE_URL: https://clownedoutproject.devs.surf/
@@ -1278,6 +1279,8 @@ jobs:
         if: always()
         run: |
           set -u
+          mkdir -p website-scan
+          touch website-scan/browser-errors.txt
           {
             echo "## Tricky Clowned Out website scan"
             echo ""
