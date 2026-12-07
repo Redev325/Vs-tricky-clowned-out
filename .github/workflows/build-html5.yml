@@ -886,13 +886,6 @@ jobs:
             exit 1
           fi
 
-      - name: Set GitHub Pages custom domain
-        run: |
-          set -euo pipefail
-          printf '%s\\n' 'clownedoutproject.devs.surf' > site/CNAME
-          test -s site/index.html
-          echo 'Publishing HTML5 game with CNAME: clownedoutproject.devs.surf'
-
       - name: Upload Pages artifact
         if: success()
         uses: actions/upload-pages-artifact@v4
@@ -914,7 +907,7 @@ jobs:
     runs-on: ubuntu-24.04
     continue-on-error: false
     env:
-      SITE_URL: https://clownedoutproject.devs.surf/
+      SITE_URL: https://trickyclownedout.from-mm.dev/
       GAME_SITE_URL: https://redev325.github.io/Vs-tricky-clowned-out/
     steps:
       - name: Install Node.js
