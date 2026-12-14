@@ -487,7 +487,7 @@ jobs:
               script_text = script.read_text(encoding="utf-8")
               new_text = script_text.replace(
                   "image.screenCenter();",
-                  "image.x = (FlxG.width - image.width) / 2;\\n\\t\\timage.y = (FlxG.height - image.height) / 2;"
+                  "image.x = (FlxG.width - image.width) / 2;\n\t\timage.y = (FlxG.height - image.height) / 2;"
               )
               if new_text != script_text:
                   script.write_text(new_text, encoding="utf-8")
