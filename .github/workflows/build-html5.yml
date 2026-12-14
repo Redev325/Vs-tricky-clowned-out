@@ -459,17 +459,6 @@ jobs:
           # by calculating the centered position explicitly.
           for script in Path("../extracted").glob("**/scripts/states/TrickyBootScreen.hxc"):
               script_text = script.read_text(encoding="utf-8")
-              old_center = "        image.screenCenter();"
-              new_center = "        image.setPosition((FlxG.width - image.width) * 0.5, (FlxG.height - image.height) * 0.5);"
-              if old_center in script_text:
-                  script.write_text(script_text.replace(old_center, new_center, 1), encoding="utf-8")
-                  print(f"Patched boot-screen centering in {script}")
-
-          # Browser autoplay policies can prevent the boot-screen sound from starting.
-          # The old callback waited for that sound to finish before opening the title screen,
-          # leaving HTML5 players on a black screen with the small loading logo.
-          for script in Path("../extracted").glob("**/scripts/states/TrickyBootScreen.hxc"):
-              script_text = script.read_text(encoding="utf-8")
               lines = script_text.splitlines(keepends=True)
               start_index = next((i for i, line in enumerate(lines)
                                   if 'FunkinSound.playOnce(Paths.sound("tricky/menu/loadComplete")' in line), None)
@@ -478,40 +467,17 @@ jobs:
                                     if lines[i].strip() == "});"), None)
                   if end_index is None:
                       raise SystemExit(f"Could not find end of boot-screen audio callback in {script}")
-                  # Keep the tween/fade/state-switch body, but remove the audio callback wrapper.
                   body = lines[start_index + 1:end_index]
-                  script_text = "".join(lines[:start_index] + body + lines[end_index + 1:])
-                  rewritten = []
-                  cursor = 0
-                  switch_count = 0
-                  token = "switchState("
-                  while True:
-                      pos = script_text.find(token, cursor)
-                      if pos < 0:
-                          rewritten.append(script_text[cursor:])
-                          break
-                      rewritten.append(script_text[cursor:pos])
-                      if pos > 0 and script_text[pos - 1] == ".":
-                          rewritten.append(token)
-                      else:
-                          rewritten.append("FlxG." + token)
-                          switch_count += 1
-                      cursor = pos + len(token)
-                  script_text = "".join(rewritten)
-                  # Match FNF's native InitState call shape: pass a state factory,
-                  # not a MusicBeatState instance. HScript resolves this API via import.
-                  script_text = script_text.replace(
-                      "var state:MusicBeatState = new TrickyTitleState();\\n\\t\\t\\t\\t\\tFlxG.switchState(state);",
-                      "FlxG.switchState(() -> new TrickyTitleState());"
-                  )
-                  if "import flixel.FlxG;" not in script_text:
-                      script_text = script_text.replace(
-                          "import flixel.FlxCamera;",
-                          "import flixel.FlxCamera;\\nimport flixel.FlxG;",
-                          1
-                      )
-                  script.write_text(script_text, encoding="utf-8")
-                  print(f"Removed browser-audio dependency from boot-screen transition in {script}")
+                  body = [line for line in body if "var state:MusicBeatState = new TrickyTitleState();" not in line]
+                  body = [("".join(["\t\t\t\t\tFlxG.switchState(() -> new TrickyTitleState());", "\n"])
+                           if "FlxG.switchState(state);" in line else line) for line in body]
+                  lines = lines[:start_index] + body + lines[end_index + 1:]
+                  if not any("import flixel.FlxG;" in line for line in lines):
+                      import_index = next((i for i, line in enumerate(lines) if "import flixel.FlxCamera;" in line), None)
+                      if import_index is not None:
+                          lines.insert(import_index + 1, "import flixel.FlxG;" + chr(10))
+                  script.write_text("".join(lines), encoding="utf-8")
+                  print(f"Rewrote Tricky boot-screen transition safely in {script}")
               else:
                   print(f"Boot-screen audio dependency already removed in {script}")
 
