@@ -469,7 +469,7 @@ jobs:
                       raise SystemExit(f"Could not find end of boot-screen audio callback in {script}")
                   body = lines[start_index + 1:end_index]
                   body = [line for line in body if "var state:MusicBeatState = new TrickyTitleState();" not in line]
-                  body = [("".join(["\t\t\t\t\tFlxG.switchState(() -> new TrickyTitleState());", "\n"])
+                  body = [("".join(["\t\t\t\t\tFlxG.game.switchState(new TrickyTitleState());", "\n"])
                            if "FlxG.switchState(state);" in line else line) for line in body]
                   lines = lines[:start_index] + body + lines[end_index + 1:]
                   if not any("import flixel.FlxG;" in line for line in lines):
