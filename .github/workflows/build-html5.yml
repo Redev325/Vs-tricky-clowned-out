@@ -481,8 +481,23 @@ jobs:
                   # Keep the tween/fade/state-switch body, but remove the audio callback wrapper.
                   body = lines[start_index + 1:end_index]
                   script_text = "".join(lines[:start_index] + body + lines[end_index + 1:])
-                  import re
-                  script_text, switch_count = re.subn(r'(?<![\\w.])switchState\\s*\\(', 'FlxG.switchState(', script_text)
+                  rewritten = []
+                  cursor = 0
+                  switch_count = 0
+                  token = "switchState("
+                  while True:
+                      pos = script_text.find(token, cursor)
+                      if pos < 0:
+                          rewritten.append(script_text[cursor:])
+                          break
+                      rewritten.append(script_text[cursor:pos])
+                      if pos > 0 and script_text[pos - 1] == ".":
+                          rewritten.append(token)
+                      else:
+                          rewritten.append("FlxG." + token)
+                          switch_count += 1
+                      cursor = pos + len(token)
+                  script_text = "".join(rewritten)
                   print(f"Rewrote {switch_count} boot-screen state switch call(s) to FlxG.switchState().")
                   script.write_text(script_text, encoding="utf-8")
                   print(f"Removed browser-audio dependency from boot-screen transition in {script}")
