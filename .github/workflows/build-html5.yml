@@ -481,6 +481,20 @@ jobs:
               else:
                   print(f"Boot-screen audio dependency already removed in {script}")
 
+          # screenCenter() is not exposed by this mod's HTML5 HScript runtime.
+          # Center the boot image using the public FlxG dimensions and sprite size.
+          for script in Path("../extracted").glob("**/scripts/states/TrickyBootScreen.hxc"):
+              script_text = script.read_text(encoding="utf-8")
+              new_text = script_text.replace(
+                  "image.screenCenter();",
+                  "image.x = (FlxG.width - image.width) / 2;\\n\\t\\timage.y = (FlxG.height - image.height) / 2;"
+              )
+              if new_text != script_text:
+                  script.write_text(new_text, encoding="utf-8")
+                  print(f"Replaced unsupported image.screenCenter() with explicit centering in {script}")
+              elif "image.screenCenter()" in script_text:
+                  raise SystemExit(f"Could not replace image.screenCenter() in {script}")
+
           # FlxColor is an abstract, not a runtime class that can be passed to
           # Polymod.addDefaultImport(). Replace the two constants used by the
           # legacy scripts with their equivalent ARGB integer literals.
