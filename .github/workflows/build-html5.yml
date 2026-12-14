@@ -498,7 +498,18 @@ jobs:
                           switch_count += 1
                       cursor = pos + len(token)
                   script_text = "".join(rewritten)
-                  print(f"Rewrote {switch_count} boot-screen state switch call(s) to FlxG.switchState().")
+                  # Match FNF's native InitState call shape: pass a state factory,
+                  # not a MusicBeatState instance. HScript resolves this API via import.
+                  script_text = script_text.replace(
+                      "var state:MusicBeatState = new TrickyTitleState();\\n\\t\\t\\t\\t\\tFlxG.switchState(state);",
+                      "FlxG.switchState(() -> new TrickyTitleState());"
+                  )
+                  if "import flixel.FlxG;" not in script_text:
+                      script_text = script_text.replace(
+                          "import flixel.FlxCamera;",
+                          "import flixel.FlxCamera;\\nimport flixel.FlxG;",
+                          1
+                      )
                   script.write_text(script_text, encoding="utf-8")
                   print(f"Removed browser-audio dependency from boot-screen transition in {script}")
               else:
