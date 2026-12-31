@@ -3,7 +3,7 @@
 
 You can find VS tricky:clowned out at [Google drive](https://drive.google.com/drive/folders/1HBD2wQMkeTf52qFep38rjUJuqwacNZWA)
 Or at [Gamebanana](https://gamebanana.com/mods/714051)
-Hope you enjoy this mod you can fork it
+NOTE: EVERYTHING IS UNFINISHED IT IS NOT RECOMMENDED TO FORK THIS MOD.
 # Creators
 All respects and credits go to creators of the mod because they built it and are very good at what they do 
 # Directors
